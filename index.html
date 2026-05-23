@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaaSify | Role-Based SaaS Billing Portal</title>
+    <meta name="description" content="A premium interactive simulation of a role-based SaaS billing portal. Switch roles between Customer, Billing Admin, and Super Admin to experience end-to-end billing operations.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Top Global Bar (Sticky) -->
+    <header class="global-header" id="global-header">
+        <div class="header-logo">
+            <div class="logo-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
+            <div class="logo-text">
+                <h1>SaaSify</h1>
+                <span>Billing System</span>
+            </div>
+        </div>
+
+        <!-- Role Selector Panel (Simulated Persona Switcher) -->
+        <div class="role-selector-container">
+            <span class="role-selector-label"><i class="fa-solid fa-users-gear"></i> Active Persona:</span>
+            <div class="role-tabs" id="role-tabs">
+                <button class="role-tab active" data-role="customer" id="btn-role-customer">
+                    <i class="fa-solid fa-user"></i> Customer
+                </button>
+                <button class="role-tab" data-role="billing-admin" id="btn-role-billing-admin">
+                    <i class="fa-solid fa-user-shield"></i> Billing Admin
+                </button>
+                <button class="role-tab" data-role="super-admin" id="btn-role-super-admin">
+                    <i class="fa-solid fa-crown"></i> Super Admin
+                </button>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <!-- Theme Toggle -->
+            <button class="theme-toggle" id="theme-toggle" title="Toggle Theme" aria-label="Toggle Theme">
+                <i class="fa-solid fa-moon moon-icon"></i>
+                <i class="fa-solid fa-sun sun-icon"></i>
+            </button>
+            <!-- Reset Button -->
+            <button class="reset-db-btn" id="reset-db-btn" title="Reset Demo Data">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace Layout -->
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar" id="app-sidebar">
+            <nav class="sidebar-nav" id="sidebar-nav">
+                <!-- Navigation items injected dynamically by JS based on selected role -->
+            </nav>
+            <div class="sidebar-footer">
+                <div class="current-role-indicator">
+                    <div class="avatar" id="role-avatar"><i class="fa-solid fa-user"></i></div>
+                    <div class="details">
+                        <h4 id="role-display-name">Alex Rivera</h4>
+                        <p id="role-display-tag">Customer View</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="app-content" id="app-content">
+            <!-- Workspace sections are toggled by JS -->
+
+            <!-- ================= CUSTOMER PORTAL VIEWS ================= -->
+            <section id="sec-customer-dashboard" class="workspace-section active">
+                <div class="section-header">
+                    <div>
+                        <h2>Subscription Overview</h2>
+                        <p>Manage your plan, check usage, and view recent statements.</p>
+                    </div>
+                    <div id="subscription-status-badge" class="badge badge-success">Active</div>
+                </div>
+
+                <!-- Dashboard Summary Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon purple"><i class="fa-solid fa-gem"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Current Plan</span>
+                            <h3 id="cust-stat-plan">Growth Tier</h3>
+                            <span class="stat-subtext" id="cust-stat-plan-cycle">Billed monthly</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green"><i class="fa-solid fa-receipt"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Next Invoice</span>
+                            <h3 id="cust-stat-cost">$49.00</h3>
+                            <span class="stat-subtext" id="cust-stat-next-date">Due: June 23, 2026</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange"><i class="fa-solid fa-chart-line"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Seat Usage</span>
+                            <h3 id="cust-stat-seats">8 / 20 Seats</h3>
+                            <span class="stat-subtext" id="cust-stat-seats-bar-desc">40% capacity used</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Split Layout: Subscription Plans & Usage Meter -->
+                <div class="split-layout">
+                    <!-- Left: Subscriptions and Plans -->
+                    <div class="glass-panel main-panel">
+                        <div class="panel-header">
+                            <h3>Available Plans</h3>
+                            <div class="cycle-switch-container">
+                                <span>Monthly</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="billing-cycle-switch">
+                                    <span class="slider round"></span>
+                                </label>
+                                <span>Annual <span class="discount-badge">-20%</span></span>
+                            </div>
+                        </div>
+
+                        <div class="plans-grid" id="customer-plans-grid">
+                            <!-- Injected dynamically by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Right: Live Metered Billing Simulator -->
+                    <div class="glass-panel side-panel">
+                        <div class="panel-header">
+                            <h3>Usage-Based Simulator</h3>
+                        </div>
+                        <p class="panel-desc">Simulate adding seats or making API calls to test metered billing adjustments.</p>
+                        
+                        <div class="simulator-controls">
+                            <div class="control-group">
+                                <div class="control-label">
+                                    <span>Team Active Seats</span>
+                                    <strong id="val-seat-count">8 Seats</strong>
+                                </div>
+                                <input type="range" id="range-seats" min="1" max="100" value="8" class="range-slider">
+                                <span class="range-hint">Included in standard: 5 seats. Additional seats cost $5/seat.</span>
+                            </div>
+
+                            <div class="control-group">
+                                <div class="control-label">
+                                    <span>Monthly API Transactions</span>
+                                    <strong id="val-api-calls">12,500 calls</strong>
+                                </div>
+                                <input type="range" id="range-api" min="1000" max="100000" step="1000" value="12500" class="range-slider">
+                                <span class="range-hint">Included in standard: 10k calls. Overages cost $0.05 per 100 calls.</span>
+                            </div>
+
+                            <hr class="panel-divider">
+
+                            <div class="realtime-cost-summary">
+                                <h4>Estimated Billing Adjustments</h4>
+                                <div class="cost-item">
+                                    <span>Base Subscription Price</span>
+                                    <span id="summary-base-price">$49.00</span>
+                                </div>
+                                <div class="cost-item">
+                                    <span>Seat Surcharges</span>
+                                    <span id="summary-seat-surcharge">$15.00</span>
+                                </div>
+                                <div class="cost-item">
+                                    <span>API Overage Charges</span>
+                                    <span id="summary-api-surcharge">$1.25</span>
+                                </div>
+                                <div class="cost-item discount" id="summary-discount-row" style="display: none;">
+                                    <span>Promo Code Discount (<span id="summary-coupon-label"></span>)</span>
+                                    <span id="summary-discount-value">-$0.00</span>
+                                </div>
+                                <hr class="mini-divider">
+                                <div class="cost-item total">
+                                    <span>Total Projected Bill</span>
+                                    <span id="summary-total-cost">$65.25</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-customer-payment" class="workspace-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Payment Details</h2>
+                        <p>Manage payment methods, billing addresses, and invoices.</p>
+                    </div>
+                </div>
+
+                <div class="split-layout">
+                    <!-- Credit Card Management -->
+                    <div class="glass-panel main-panel">
+                        <h3>Credit Card details</h3>
+                        <p class="panel-desc">We accept Visa, Mastercard, and American Express.</p>
+                        
+                        <div class="card-checkout-wrapper">
+                            <!-- Visual Credit Card -->
+                            <div class="credit-card-preview" id="credit-card-preview">
+                                <div class="card-header">
+                                    <i class="fa-solid fa-microchip chip"></i>
+                                    <span id="card-type-icon"><i class="fa-brands fa-cc-visa"></i></span>
+                                </div>
+                                <div class="card-number" id="card-display-number">•••• •••• •••• 4242</div>
+                                <div class="card-footer">
+                                    <div>
+                                        <span class="card-label">Card Holder</span>
+                                        <div class="card-value" id="card-display-name-text">ALEX RIVERA</div>
+                                    </div>
+                                    <div>
+                                        <span class="card-label">Expires</span>
+                                        <div class="card-value" id="card-display-expiry">12/29</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card Form -->
+                            <form class="card-form" id="card-form">
+                                <div class="form-group">
+                                    <label for="card-holder-input">Cardholder Name</label>
+                                    <input type="text" id="card-holder-input" value="Alex Rivera" required placeholder="Name on Card">
+                                </div>
+                                <div class="form-group">
+                                    <label for="card-number-input">Card Number</label>
+                                    <div class="input-icon-wrapper">
+                                        <i class="fa-solid fa-credit-card input-icon"></i>
+                                        <input type="text" id="card-number-input" value="4242 4242 4242 4242" required placeholder="Card Number" maxlength="19">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="card-expiry-input">Expiration Date</label>
+                                        <input type="text" id="card-expiry-input" value="12/29" required placeholder="MM/YY" maxlength="5">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="card-cvc-input">CVC</label>
+                                        <input type="password" id="card-cvc-input" value="***" required placeholder="CVC" maxlength="4">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary" id="btn-save-card">Update Card Details</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Coupon Code panel -->
+                    <div class="glass-panel side-panel">
+                        <h3>Promo Codes</h3>
+                        <p class="panel-desc">Apply promotional codes to reduce subscription base pricing.</p>
+                        
+                        <div class="coupon-apply-box">
+                            <div class="input-action-group">
+                                <input type="text" id="coupon-code-input" placeholder="e.g. SAVE20" style="text-transform: uppercase;">
+                                <button class="btn btn-secondary" id="btn-apply-coupon">Apply</button>
+                            </div>
+                            <div id="coupon-feedback" class="feedback-msg"></div>
+                            
+                            <div id="active-coupon-display" class="active-coupon-card" style="display: none;">
+                                <div class="coupon-details">
+                                    <span class="coupon-badge" id="active-coupon-badge">CODE</span>
+                                    <span class="coupon-desc" id="active-coupon-desc">20% off monthly subscriptions</span>
+                                </div>
+                                <button class="remove-coupon-btn" id="btn-remove-coupon" title="Remove promo code">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-customer-invoices" class="workspace-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Invoice History</h2>
+                        <p>View, review, and print receipts and statements for payments made to your account.</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel full-panel">
+                    <div class="table-container">
+                        <table class="data-table" id="customer-invoices-table">
+                            <thead>
+                                <tr>
+                                    <th>Invoice Number</th>
+                                    <th>Date</th>
+                                    <th>Period Covered</th>
+                                    <th>Base Charge</th>
+                                    <th>Overages</th>
+                                    <th>Total Billed</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Injected dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= BILLING ADMIN VIEWS ================= -->
+            <section id="sec-admin-ledger" class="workspace-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Transactions Ledger</h2>
+                        <p>Master ledger of client billing transactions, refund approvals, and invoices.</p>
+                    </div>
+                    <div class="header-filters">
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="ledger-search" placeholder="Search Invoices...">
+                        </div>
+                        <select class="custom-select" id="ledger-status-filter">
+                            <option value="all">All Statuses</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Refunded">Refunded</option>
+                            <option value="Failed">Failed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="glass-panel full-panel">
+                    <div class="table-container">
+                        <table class="data-table" id="admin-ledger-table">
+                            <thead>
+                                <tr>
+                                    <th>Invoice</th>
+                                    <th>Customer</th>
+                                    <th>Email</th>
+                                    <th>Billing Date</th>
+                                    <th>Charge Details</th>
+                                    <th>Total Amount</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Injected dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-admin-coupons" class="workspace-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Coupons & Promotion Manager</h2>
+                        <p>Configure marketing discount codes for customer acquisition.</p>
+                    </div>
+                </div>
+
+                <div class="split-layout">
+                    <!-- Create Coupon Form -->
+                    <div class="glass-panel side-panel">
+                        <h3>Create New Coupon</h3>
+                        <p class="panel-desc">Define a new active voucher code.</p>
+                        
+                        <form id="coupon-creator-form" class="standard-form">
+                            <div class="form-group">
+                                <label for="new-coupon-code">Promo Code</label>
+                                <input type="text" id="new-coupon-code" required placeholder="e.g. SUMMER50" style="text-transform: uppercase;">
+                            </div>
+                            <div class="form-group">
+                                <label for="new-coupon-type">Discount Type</label>
+                                <select id="new-coupon-type" class="custom-select">
+                                    <option value="percentage">Percentage Discount (%)</option>
+                                    <option value="fixed">Fixed Dollar Off ($)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="new-coupon-value">Discount Value</label>
+                                <input type="number" id="new-coupon-value" required min="1" placeholder="e.g. 50">
+                            </div>
+                            <div class="form-group">
+                                <label for="new-coupon-desc">Description</label>
+                                <input type="text" id="new-coupon-desc" required placeholder="e.g. Get 50% off monthly subscriptions">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">Generate Coupon Code</button>
+                        </form>
+                    </div>
+
+                    <!-- Coupons List -->
+                    <div class="glass-panel main-panel">
+                        <h3>Active Promotional Coupons</h3>
+                        <p class="panel-desc">Currently running marketing codes and discounts.</p>
+                        
+                        <div class="table-container">
+                            <table class="data-table" id="admin-coupons-table">
+                                <thead>
+                                    <tr>
+                                        <th>Code</th>
+                                        <th>Discount Details</th>
+                                        <th>Description</th>
+                                        <th>Redemptions</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Injected dynamically by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-admin-dunning" class="workspace-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Dunning & Transaction Failures</h2>
+                        <p>Simulate subscription transaction failures, manage billing retry counts, and fire notifications.</p>
+                    </div>
+                </div>
+
+                <div class="split-layout">
+                    <!-- Dunning Controller panel -->
+                    <div class="glass-panel side-panel">
+                        <h3>Simulation Controls</h3>
+                        <p class="panel-desc">Force the system to fail a customer billing run to observe automated reactions.</p>
+                        
+                        <div class="simulation-actions-list">
+                            <div class="action-card-interactive">
+                                <h4>Fail Customer Next Billing Cycle</h4>
+                                <p>Forces the customer card charge logic to return card declines on the next renewal.</p>
+                                <button class="btn btn-warning btn-block" id="btn-force-decline">Toggle Forced Declines: <strong id="decline-status-val">OFF</strong></button>
+                            </div>
+                            
+                            <div class="action-card-interactive">
+                                <h4>Trigger Instant Dunning Retries</h4>
+                                <p>Runs renewal attempt immediately on failed customer cards. System allows up to 3 retries before locking accounts.</p>
+                                <button class="btn btn-danger btn-block" id="btn-trigger-dunning-run">Trigger Billing Reconciliation</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dunning Timeline / Notification logs -->
+                    <div class="glass-panel main-panel">
+                        <h3>Billing Engine Logs & Dunning Queue</h3>
+                        <p class="panel-desc">Real-time alerts, payment failures, retry attempts, and grace period cancellations.</p>
+                        
+                        <div class="dunning-log-container" id="dunning-logs">
+                            <!-- Log alerts injected here by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= SUPER ADMIN VIEWS ================= -->
+            <section id="sec-super-dashboard" class="workspace-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Platform Performance</h2>
+                        <p>Aggregated analytics for MRR growth, subscriber plan ratios, LTV, and churn.</p>
+                    </div>
+                </div>
+
+                <!-- Admin Analytics Metrics Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon green"><i class="fa-solid fa-sack-dollar"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Monthly Recurring Revenue (MRR)</span>
+                            <h3 id="admin-stat-mrr">$8,245.50</h3>
+                            <span class="stat-subtext text-success" id="admin-stat-mrr-trend"><i class="fa-solid fa-circle-arrow-up"></i> +12.4% this month</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple"><i class="fa-solid fa-users"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Active Users</span>
+                            <h3 id="admin-stat-users">152 accounts</h3>
+                            <span class="stat-subtext" id="admin-stat-active-ratio">142 subscriptions active</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon red"><i class="fa-solid fa-user-minus"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Churn Rate</span>
+                            <h3 id="admin-stat-churn">2.1%</h3>
+                            <span class="stat-subtext text-success"><i class="fa-solid fa-circle-check"></i> Below industry standard</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Charts -->
+                <div class="split-layout">
+                    <div class="glass-panel main-panel">
+                        <div class="panel-header">
+                            <h3>MRR Trend (Last 6 Months)</h3>
+                        </div>
+                        <div class="chart-container">
+                            <svg id="mrr-growth-chart" viewBox="0 0 600 220" class="premium-chart">
+                                <!-- Drawn by JS -->
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="glass-panel side-panel">
+                        <div class="panel-header">
+                            <h3>Plan Distribution</h3>
+                        </div>
+                        <div class="chart-container">
+                            <svg id="plan-pie-chart" viewBox="0 0 200 200" class="premium-chart-pie">
+                                <!-- Drawn by JS -->
+                            </svg>
+                            <div class="pie-chart-legend" id="pie-legend">
+                                <!-- Drawn by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-super-plans" class="workspace-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Global Plan Configuration</h2>
+                        <p>Configure pricing models, feature tiers, and subscription items for the SaaSify platform.</p>
+                    </div>
+                    <button class="btn btn-primary" id="btn-open-plan-modal"><i class="fa-solid fa-plus"></i> New Plan</button>
+                </div>
+
+                <div class="glass-panel full-panel">
+                    <div class="table-container">
+                        <table class="data-table" id="super-plans-table">
+                            <thead>
+                                <tr>
+                                    <th>Plan Name</th>
+                                    <th>Base Cost (Monthly)</th>
+                                    <th>Base Cost (Annual)</th>
+                                    <th>Included Seats</th>
+                                    <th>API Transaction Limit</th>
+                                    <th>Overage Details</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Injected dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-super-audit" class="workspace-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Global Audit Logs</h2>
+                        <p>System security ledger logging billing actions, subscription lifecycle updates, and portal events.</p>
+                    </div>
+                    <button class="btn btn-secondary" id="btn-clear-audit">Clear Audit History</button>
+                </div>
+
+                <div class="glass-panel full-panel">
+                    <div class="audit-ledger" id="audit-log-timeline">
+                        <!-- Audit entries dynamically injected by JS -->
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ================= MODALS & SLIDE-OUTS ================= -->
+    <!-- Invoice Preview Modal -->
+    <div class="modal-backdrop" id="invoice-modal">
+        <div class="modal-content invoice-document-container">
+            <button class="modal-close-btn" id="btn-close-invoice" title="Close modal"><i class="fa-solid fa-xmark"></i></button>
+            
+            <div class="invoice-actions no-print">
+                <button class="btn btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Invoice / Export PDF</button>
+            </div>
+
+            <div class="invoice-document" id="invoice-print-area">
+                <div class="invoice-doc-header">
+                    <div class="company-address">
+                        <div class="logo"><i class="fa-solid fa-bolt-lightning text-primary"></i> SaaSify Inc.</div>
+                        <p>100 Innovation Way, Suite 400</p>
+                        <p>San Francisco, CA 94107</p>
+                        <p>billing@saasify.io</p>
+                    </div>
+                    <div class="invoice-doc-title">
+                        <h2>INVOICE</h2>
+                        <div class="invoice-meta-item">
+                            <span>Invoice #:</span>
+                            <strong id="pdf-invoice-number">INV-2026-001</strong>
+                        </div>
+                        <div class="invoice-meta-item">
+                            <span>Date:</span>
+                            <span id="pdf-invoice-date">May 23, 2026</span>
+                        </div>
+                        <div class="invoice-meta-item">
+                            <span>Status:</span>
+                            <span class="badge" id="pdf-invoice-status">Paid</span>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="invoice-doc-divider">
+
+                <div class="invoice-doc-billing">
+                    <div>
+                        <h5>Billed To</h5>
+                        <strong id="pdf-billing-name">Alex Rivera</strong>
+                        <p id="pdf-billing-email">alex.rivera@example.com</p>
+                        <p>Workspace: <strong>Rivera Devs Ltd</strong></p>
+                    </div>
+                    <div>
+                        <h5>Payment Method</h5>
+                        <p id="pdf-payment-method">Visa ending in 4242</p>
+                        <p>Transaction Reference: <strong id="pdf-payment-ref">TXN_98721345</strong></p>
+                    </div>
+                </div>
+
+                <div class="invoice-table-wrapper">
+                    <table class="invoice-doc-table">
+                        <thead>
+                            <tr>
+                                <th>Item Description</th>
+                                <th class="text-right">Qty / Limit</th>
+                                <th class="text-right">Rate</th>
+                                <th class="text-right">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pdf-invoice-items">
+                            <!-- Filled dynamically by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="invoice-totals-wrapper">
+                    <div class="totals-col">
+                        <h5>Notes & Instructions</h5>
+                        <p>All values are simulated for demo and validation purposes. Subscription charges are simulated locally.</p>
+                    </div>
+                    <div class="totals-col text-right">
+                        <div class="total-row">
+                            <span>Subtotal</span>
+                            <span id="pdf-subtotal">$0.00</span>
+                        </div>
+                        <div class="total-row" id="pdf-discount-row" style="display: none;">
+                            <span>Discount (<span id="pdf-discount-label"></span>)</span>
+                            <span id="pdf-discount-value">-$0.00</span>
+                        </div>
+                        <div class="total-row">
+                            <span>Estimated Tax (8.25%)</span>
+                            <span id="pdf-tax">$0.00</span>
+                        </div>
+                        <hr class="totals-divider">
+                        <div class="total-row final">
+                            <span>Grand Total</span>
+                            <span id="pdf-total">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="invoice-doc-footer">
+                    <p>Thank you for choosing SaaSify! For questions about this statement, contact customer billing support.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Plan Editor Modal (Create/Edit Plans) -->
+    <div class="modal-backdrop" id="plan-modal">
+        <div class="modal-content form-modal">
+            <button class="modal-close-btn" id="btn-close-plan-modal" title="Close modal"><i class="fa-solid fa-xmark"></i></button>
+            <h3>Manage Pricing Plan</h3>
+            <p class="panel-desc">Set limits, active pricing, and names for global billing tiers.</p>
+            
+            <form id="plan-editor-form" class="standard-form">
+                <input type="hidden" id="edit-plan-id">
+                <div class="form-group">
+                    <label for="plan-name-input">Plan Name</label>
+                    <input type="text" id="plan-name-input" required placeholder="e.g. Growth Tiers">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="plan-cost-mo-input">Monthly Cost ($)</label>
+                        <input type="number" id="plan-cost-mo-input" required min="0" placeholder="e.g. 49">
+                    </div>
+                    <div class="form-group">
+                        <label for="plan-cost-yr-input">Annual Cost (Yearly Total, $)</label>
+                        <input type="number" id="plan-cost-yr-input" required min="0" placeholder="e.g. 470">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="plan-seats-input">Included Seats</label>
+                        <input type="number" id="plan-seats-input" required min="1" placeholder="e.g. 5">
+                    </div>
+                    <div class="form-group">
+                        <label for="plan-api-input">API Call Limit</label>
+                        <input type="number" id="plan-api-input" required min="1000" step="1000" placeholder="e.g. 10000">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="plan-seat-overage-input">Overage Cost per Seat ($)</label>
+                        <input type="number" id="plan-seat-overage-input" required min="0" step="0.5" placeholder="e.g. 5">
+                    </div>
+                    <div class="form-group">
+                        <label for="plan-api-overage-input">Overage Cost per 100 API Calls ($)</label>
+                        <input type="number" id="plan-api-overage-input" required min="0" step="0.01" placeholder="e.g. 0.05">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="plan-features-input">Tier Highlights / Features (Comma separated)</label>
+                    <input type="text" id="plan-features-input" placeholder="e.g. Core Features, Basic Support, Single Project">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-plan-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Pricing Tier</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Background Script Initialization -->
+    <script src="app.js"></script>
+</body>
+</html>
